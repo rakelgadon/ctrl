@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ctrl alt n</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    background: linear-gradient(135deg, #d3cce3, #e9e4f0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  form, #result {
+    background: #fff;
+    padding: 20px;
+    border-radius: 20px;
+    width: 300px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  form { display: none; } 
+  #result { display: none; } 
+
+  h3 {
+    margin: 0 0 15px;
+    font-size: 18px;
+    text-align: center;
+    color: #4b0082;
+  }
+
+  input, select, button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: #6200ea;
+    box-shadow: 0 0 5px rgba(98,0,234,0.3);
+  }
+
+  button {
+    background: #6200ea;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: #4500b5;
+  }
+
+  #result h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #333;
+  }
+
+  #result p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+
+  .shake {
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+  }
+</style>
+</head>
+<body>
+
+<form id="simpleForm">
+  <h3>Enter Details</h3>
+  <input type="text" id="fname" placeholder="Full Name">
+  <input type="number" id="age" placeholder="Age">
+  <select id="gender">
+    <option value="" disabled selected hidden>Select Gender</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+  </select>
+  <input type="text" id="otherGender" placeholder="Please specify..." style="display:none;">
+  <button type="submit">Submit</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+const form = document.getElementById("simpleForm");
+const result = document.getElementById("result");
+const gender = document.getElementById("gender");
+const otherGender = document.getElementById("otherGender");
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "n") {
+    e.preventDefault();
+    form.style.display = "block";
+    result.style.display = "none";
+  }
+});
+
+
+gender.addEventListener("change", () => {
+  otherGender.style.display = gender.value === "Other" ? "block" : "none";
+});
+
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+
+  const name = document.getElementById("fname").value.trim();
+  const age = document.getElementById("age").value.trim();
+  const genderVal = gender.value;
+  const otherVal = otherGender.value.trim();
+
+  if (!name || !age || !genderVal || (genderVal === "Other" && !otherVal)) {
+    form.classList.add("shake");
+    setTimeout(() => form.classList.remove("shake"), 300);
+    return;
+  }
+
+  const finalGender = genderVal === "Other" ? otherVal : genderVal;
+  const userData = { name, age, gender: finalGender };
+
+  localStorage.setItem("formData", JSON.stringify(userData));
+  loadFromStorage(true);
+
+  form.reset();
+  otherGender.style.display = "none";
+  form.style.display = "none";
+});
+
+
+function loadFromStorage(show=false) {
+  const saved = JSON.parse(localStorage.getItem("formData"));
+  if (saved && show) {
+    result.innerHTML = `
+      <h4>Submitted Data</h4>
+      <p><b>Full Name:</b> ${saved.name}</p>
+      <p><b>Age:</b> ${saved.age}</p>
+      <p><b>Gender:</b> ${saved.gender}</p>
+    `;
+    result.style.display = "block";
+  }
+}
+
+
+window.addEventListener("storage", e => {
+  if (e.key === "formData") loadFromStorage(true);
+});
+
+loadFromStorage(false);
+</script>
+
+</body>
+</html>
+
